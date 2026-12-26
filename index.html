@@ -1,519 +1,1378 @@
-
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#eaf7ef">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef8f1">
 <title>My Temperature</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#f3f9f5;color:#294c42;
- font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;
+:root {
+  --green:#239b80;
+  --dark:#244c40;
+  --light:#eaf7ef;
+  --yellow:#fff7dc;
+  --border:#dce9e2;
+  --gray:#81918a;
+  --red:#d87878;
+  --white:#ffffff;
 }
-header{
- padding:35px 22px 25px;
- background:linear-gradient(130deg,#dff5eb,#fff9df);
+
+* {
+  box-sizing:border-box;
 }
-h1{font-size:29px;margin:8px 0}
-.sub{color:#81968b;margin-bottom:24px}
-.summary{
- background:white;border-radius:25px;padding:20px;
- margin:12px 0;box-shadow:0 5px 20px #a8c8b51c;
+
+html {
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
+  -webkit-text-size-adjust:100%;
 }
-.summary small{color:#82958b}
-.summary strong{display:block;font-size:34px;color:#24977e;margin-top:5px}
-.summary .bp{font-size:27px}
-.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-nav{
- display:flex;gap:9px;padding:16px 14px;
- overflow-x:auto;white-space:nowrap;
- scrollbar-width:none;
+
+body {
+  margin:0;
+  width:100%;
+  max-width:100%;
+  min-height:100vh;
+  overflow-x:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;
+  color:var(--dark);
+  background:linear-gradient(145deg,#effaf3,#f5f8ee);
 }
-nav button{
- border:1px solid #eadfbd;border-radius:30px;
- background:#fff7dc;color:#82744a;
- padding:13px 18px;font-size:15px;flex-shrink:0;
+
+button,input,select,textarea {
+  font:inherit;
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
 }
-nav button.active{background:#24977e;color:white;border-color:#24977e}
-main{padding:0 14px 30px;max-width:760px;margin:auto}
-.panel{
- background:white;border:1px solid #e1ebe5;
- border-radius:23px;padding:21px 17px;margin-bottom:17px;
- box-shadow:0 5px 18px #a8c8b515;
- min-width:0;
+
+button {
+  cursor:pointer;
 }
-h2{font-size:21px;margin:3px 0 22px}
-h3{font-size:17px}
-label{display:block;color:#71857b;font-size:14px;margin:13px 0 7px}
-input,select,textarea{
- display:block;width:100%;min-width:0;
- border:1px solid #d8e5dd;border-radius:14px;
- background:white;padding:14px;font-size:16px;
- color:#294c42;outline:none;
+
+header {
+  padding:35px 22px 25px;
+  background:linear-gradient(130deg,#e2f6e9,#fff9df);
 }
-textarea{resize:vertical}
-input:focus,select:focus,textarea:focus{border-color:#24977e}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{
- border:0;border-radius:14px;padding:14px 17px;
- font-size:15px;background:#269b80;color:white;
- cursor:pointer;
+
+.header-inner {
+  width:100%;
+  max-width:760px;
+  margin:auto;
 }
-.btn.secondary{background:#fff4d9;color:#756b48}
-.btn.danger{background:#fff0ef;color:#bd7770}
-.btn.small{padding:9px 13px;font-size:13px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.full{width:100%;margin-top:18px}
-.record{
- padding:15px 0;border-bottom:1px solid #e1ebe5;
- display:flex;align-items:center;justify-content:space-between;gap:10px;
+
+.logo {
+  font-size:29px;
+  font-weight:800;
+  color:var(--dark);
 }
-.record:last-child{border-bottom:0}
-.record strong{font-size:20px}
-.record small{display:block;color:#84958c;margin-top:5px;line-height:1.6}
-.record-buttons{display:flex;gap:6px;flex-shrink:0}
-.muted{color:#8a9b91;font-size:14px}
-.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{
- background:#fff8dc;border:1px solid #f0e7c1;
- padding:13px 8px;border-radius:17px;
+
+.subtitle {
+  margin-top:5px;
+  color:var(--gray);
+  font-size:15px;
 }
-.stat small{font-size:12px;color:#8b8060}
-.stat strong{display:block;font-size:20px;margin-top:7px}
-canvas{width:100%;height:260px;display:block}
-.chart-wrap{width:100%;overflow:hidden}
-footer{text-align:center;color:#87978e;padding:30px 15px 45px;font-size:13px;line-height:2}
-.hidden{display:none!important}
-@media(max-width:420px){
- .grid{gap:9px}
- .panel{padding:18px 14px}
- .record strong{font-size:18px}
- .record-buttons{gap:4px}
- .btn.small{padding:8px 9px}
+
+.dashboard {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  margin-top:24px;
+}
+
+.summary {
+  background:white;
+  padding:19px;
+  border-radius:25px;
+  min-width:0;
+  box-shadow:0 5px 20px #244c4009;
+}
+
+.summary-label {
+  color:var(--gray);
+  font-size:14px;
+}
+
+.summary-value {
+  color:var(--green);
+  font-size:32px;
+  font-weight:800;
+  margin:7px 0;
+  overflow-wrap:anywhere;
+}
+
+.summary-note {
+  color:var(--gray);
+  font-size:13px;
+}
+
+main {
+  width:100%;
+  max-width:760px;
+  margin:auto;
+  padding:18px 15px 35px;
+}
+
+.nav {
+  display:flex;
+  gap:9px;
+  overflow-x:auto;
+  white-space:nowrap;
+  padding:7px 0 17px;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+
+.nav::-webkit-scrollbar {
+  display:none;
+}
+
+.nav button {
+  flex:0 0 auto;
+  border:1px solid #eadfb9;
+  border-radius:30px;
+  background:var(--yellow);
+  color:#81764e;
+  padding:12px 19px;
+  font-size:14px;
+}
+
+.nav button.active {
+  background:var(--green);
+  border-color:var(--green);
+  color:white;
+}
+
+.panel {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:25px;
+  padding:20px 17px;
+  margin-bottom:20px;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-shadow:0 5px 20px #244c4008;
+}
+
+.panel h2 {
+  font-size:21px;
+  margin:0 0 23px;
+  color:var(--dark);
+}
+
+.panel h3 {
+  font-size:17px;
+  margin:20px 0 12px;
+}
+
+.field {
+  min-width:0;
+  width:100%;
+  margin-bottom:17px;
+}
+
+.field label {
+  display:block;
+  color:var(--gray);
+  font-size:14px;
+  margin-bottom:7px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:#fff;
+  color:var(--dark);
+  padding:13px 12px;
+  outline:none;
+  font-size:16px;
+  height:52px;
+}
+
+.field textarea {
+  height:95px;
+  resize:vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color:var(--green);
+  box-shadow:0 0 0 3px #239b8018;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  width:100%;
+  min-width:0;
+}
+
+.grid > * {
+  min-width:0;
+}
+
+.primary {
+  width:100%;
+  max-width:100%;
+  border:0;
+  border-radius:15px;
+  background:var(--green);
+  color:white;
+  padding:15px;
+  font-size:16px;
+  font-weight:700;
+}
+
+.secondary {
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#f3f8f4;
+  color:var(--dark);
+  padding:9px 13px;
+}
+
+.danger {
+  border:1px solid #f0d0d0;
+  border-radius:12px;
+  background:#fff0ef;
+  color:#bd6969;
+  padding:9px 13px;
+}
+
+.record {
+  padding:15px 0;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+
+.record:last-child {
+  border-bottom:0;
+}
+
+.record-info {
+  min-width:0;
+  flex:1;
+  overflow-wrap:anywhere;
+}
+
+.record-value {
+  font-size:19px;
+  font-weight:800;
+  color:var(--dark);
+}
+
+.record-meta {
+  font-size:13px;
+  color:var(--gray);
+  margin-top:5px;
+  line-height:1.6;
+}
+
+.record-actions {
+  display:flex;
+  gap:5px;
+  flex-shrink:0;
+}
+
+.record-actions button {
+  font-size:12px;
+  padding:8px 9px;
+}
+
+.filter {
+  margin-bottom:15px;
+}
+
+.filter select,
+.filter input {
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  height:50px;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:white;
+  color:var(--dark);
+  font-size:15px;
+}
+
+.stat-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+
+.stat {
+  background:var(--yellow);
+  border:1px solid #eee2b8;
+  border-radius:17px;
+  padding:13px 10px;
+  min-width:0;
+}
+
+.stat-label {
+  color:var(--gray);
+  font-size:12px;
+}
+
+.stat-value {
+  color:var(--dark);
+  font-size:19px;
+  font-weight:800;
+  margin-top:8px;
+  overflow-wrap:anywhere;
+}
+
+.chart-wrap {
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow:hidden;
+}
+
+.chart-wrap svg {
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:100%;
+}
+
+.empty {
+  text-align:center;
+  padding:45px 10px;
+  color:#9aa9a1;
+  font-size:14px;
+}
+
+.note {
+  font-size:13px;
+  color:var(--gray);
+  line-height:1.7;
+}
+
+footer {
+  text-align:center;
+  padding:30px 15px 45px;
+  color:var(--gray);
+  font-size:12px;
+  line-height:2;
+}
+
+.hidden {
+  display:none !important;
+}
+
+.file-button {
+  display:block;
+  width:100%;
+  text-align:center;
+  padding:13px;
+  border:1px solid var(--border);
+  background:#f4f9f5;
+  border-radius:14px;
+  color:var(--dark);
+  margin-top:10px;
+}
+
+@media(min-width:600px) {
+  .dashboard {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  main {
+    padding-left:22px;
+    padding-right:22px;
+  }
+
+  .panel {
+    padding:25px;
+  }
+}
+
+@media(max-width:380px) {
+  main {
+    padding-left:11px;
+    padding-right:11px;
+  }
+
+  .panel {
+    padding:16px 12px;
+  }
+
+  .grid {
+    gap:8px;
+  }
+
+  .field input,
+  .field select {
+    padding-left:9px;
+    padding-right:9px;
+    font-size:15px;
+  }
+
+  .record-actions {
+    flex-direction:column;
+  }
+
+  .stat {
+    padding:10px 7px;
+  }
+
+  .stat-value {
+    font-size:16px;
+  }
 }
 </style>
 </head>
+
 <body>
 
 <header>
- <h1>🌡️ My Temperature</h1>
- <div class="sub">每日體溫、血壓與個人健康紀錄</div>
- <div class="summary">
-  <small>今日最新體溫</small>
-  <strong id="todayTemp">尚無紀錄</strong>
-  <small id="tempCount"></small>
- </div>
- <div class="summary">
-  <small>今日最新血壓</small>
-  <strong class="bp" id="todayBP">尚無紀錄</strong>
-  <small id="bpCount"></small>
- </div>
-</header>
+  <div class="header-inner">
+    <div class="logo">🌡️ My Temperature</div>
+    <div class="subtitle">每日體溫、血壓與個人健康紀錄</div>
 
-<nav id="nav">
- <button class="active" data-tab="addTemp">新增體溫</button>
- <button data-tab="tempHistory">體溫歷史</button>
- <button data-tab="tempChart">體溫曲線</button>
- <button data-tab="addBP">新增血壓</button>
- <button data-tab="bpHistory">血壓歷史</button>
- <button data-tab="bpChart">血壓曲線</button>
- <button data-tab="stats">每月統計</button>
- <button data-tab="backup">提醒與備份</button>
-</nav>
+    <div class="dashboard">
+      <div class="summary">
+        <div class="summary-label">今日最新體溫</div>
+        <div class="summary-value" id="todayTemp">尚無紀錄</div>
+        <div class="summary-note" id="todayTempNote">今日 0 筆體溫紀錄</div>
+      </div>
+
+      <div class="summary">
+        <div class="summary-label">今日最新血壓</div>
+        <div class="summary-value" id="todayBP">尚無紀錄</div>
+        <div class="summary-note" id="todayBPNote">今日尚無血壓紀錄</div>
+      </div>
+    </div>
+  </div>
+</header>
 
 <main>
 
-<section id="addTemp" class="panel">
- <h2>🌡️ 新增體溫</h2>
- <form id="tempForm">
- <label>紀錄類型</label>
- <select id="tempType">
-  <option>一般體溫</option>
-  <option>基礎體溫</option>
- </select>
- <div class="grid">
-  <div><label>日期</label><input type="date" id="tempDate" required></div>
-  <div><label>測量時間</label><input type="time" id="tempTime" required></div>
-  <div><label>體溫（°C）</label><input type="number" id="tempValue" step="0.01" min="30" max="45" placeholder="36.50" required></div>
-  <div><label>測量時段</label>
-   <select id="tempPeriod"><option>早上</option><option>下午</option><option>晚上</option><option>凌晨</option></select>
+<nav class="nav" id="navigation">
+  <button class="active" data-page="addTemp">新增體溫</button>
+  <button data-page="tempHistory">體溫歷史</button>
+  <button data-page="tempChart">體溫曲線</button>
+  <button data-page="addBP">新增血壓</button>
+  <button data-page="bpHistory">血壓歷史</button>
+  <button data-page="bpChart">血壓曲線</button>
+  <button data-page="statistics">每月統計</button>
+  <button data-page="backup">提醒與備份</button>
+</nav>
+
+<!-- 新增體溫 -->
+<section class="panel page" id="addTemp">
+  <h2>🌡️ 新增體溫</h2>
+
+  <form id="tempForm">
+    <div class="field">
+      <label>紀錄類型</label>
+      <select id="tempType">
+        <option value="一般體溫">一般體溫</option>
+        <option value="基礎體溫">基礎體溫</option>
+      </select>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label>日期</label>
+        <input type="date" id="tempDate" required>
+      </div>
+      <div class="field">
+        <label>測量時間</label>
+        <input type="time" id="tempTime" required>
+      </div>
+      <div class="field">
+        <label>體溫（°C）</label>
+        <input type="number" id="tempValue" step="0.01" min="30" max="45" placeholder="36.50" required>
+      </div>
+      <div class="field">
+        <label>測量時段</label>
+        <select id="tempPeriod">
+          <option>早上</option>
+          <option>下午</option>
+          <option>晚上</option>
+          <option>凌晨</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>測量方式／部位</label>
+      <select id="tempMethod">
+        <option>耳溫</option>
+        <option>口溫</option>
+        <option>額溫</option>
+        <option>腋溫</option>
+        <option>肛溫</option>
+        <option>其他</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>備註（選填）</label>
+      <textarea id="tempNote" placeholder="例如：睡眠不足、身體不適..."></textarea>
+    </div>
+
+    <button class="primary" type="submit" id="tempSubmit">儲存體溫紀錄</button>
+    <button class="secondary hidden" type="button" id="tempCancel" onclick="cancelEdit('temp')">取消編輯</button>
+  </form>
+</section>
+
+<!-- 體溫歷史 -->
+<section class="panel page hidden" id="tempHistory">
+  <h2>📋 體溫歷史紀錄</h2>
+
+  <div class="grid">
+    <div class="field filter">
+      <label>紀錄類型</label>
+      <select id="tempFilter">
+        <option value="全部">全部</option>
+        <option value="一般體溫">一般體溫</option>
+        <option value="基礎體溫">基礎體溫</option>
+      </select>
+    </div>
+    <div class="field filter">
+      <label>月份</label>
+      <input type="month" id="tempMonth">
+    </div>
   </div>
- </div>
- <label>測量方式 / 部位</label>
- <select id="tempMethod">
-  <option>耳溫</option><option>口溫</option><option>額溫</option><option>腋溫</option><option>肛溫</option><option>其他</option>
- </select>
- <label>備註（選填）</label>
- <textarea id="tempNote" rows="3" placeholder="例如：睡眠不足、身體不適..."></textarea>
- <button class="btn full" type="submit">儲存體溫紀錄</button>
- </form>
+
+  <div id="tempList"></div>
 </section>
 
-<section id="tempHistory" class="panel hidden">
- <h2>📋 體溫歷史紀錄</h2>
- <label>紀錄類型</label>
- <select id="tempFilter"><option>全部</option><option>一般體溫</option><option>基礎體溫</option></select>
- <label>月份</label><input type="month" id="tempMonth">
- <div id="tempList"></div>
+<!-- 體溫曲線 -->
+<section class="panel page hidden" id="tempChart">
+  <h2>📈 體溫曲線</h2>
+
+  <div class="field">
+    <label>顯示類型</label>
+    <select id="tempChartType">
+      <option value="一般體溫">一般體溫</option>
+      <option value="基礎體溫">基礎體溫</option>
+      <option value="全部">全部</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>月份</label>
+    <input type="month" id="tempChartMonth">
+  </div>
+
+  <div class="chart-wrap" id="tempChartArea"></div>
+  <p class="note">曲線僅呈現紀錄，不代表醫療診斷。</p>
 </section>
 
-<section id="tempChart" class="panel hidden">
- <h2>📈 體溫曲線</h2>
- <label>顯示類型</label>
- <select id="tempChartType"><option>一般體溫</option><option>基礎體溫</option></select>
- <label>月份</label><input type="month" id="tempChartMonth">
- <div class="chart-wrap"><canvas id="tempCanvas"></canvas></div>
- <div class="muted">曲線僅呈現紀錄，不代表醫療診斷。</div>
+<!-- 新增血壓 -->
+<section class="panel page hidden" id="addBP">
+  <h2>🩺 新增血壓</h2>
+
+  <form id="bpForm">
+    <div class="grid">
+      <div class="field">
+        <label>日期</label>
+        <input type="date" id="bpDate" required>
+      </div>
+      <div class="field">
+        <label>測量時間</label>
+        <input type="time" id="bpTime" required>
+      </div>
+      <div class="field">
+        <label>收縮壓（mmHg）</label>
+        <input type="number" id="bpSys" min="40" max="300" placeholder="120" required>
+      </div>
+      <div class="field">
+        <label>舒張壓（mmHg）</label>
+        <input type="number" id="bpDia" min="20" max="200" placeholder="80" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>心跳（次／分）</label>
+      <input type="number" id="bpPulse" min="20" max="250" placeholder="75" required>
+    </div>
+
+    <div class="field">
+      <label>測量時段</label>
+      <select id="bpPeriod">
+        <option>早上</option>
+        <option>下午</option>
+        <option>晚上</option>
+        <option>凌晨</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>備註（選填）</label>
+      <textarea id="bpNote" placeholder="例如：運動後、休息後測量..."></textarea>
+    </div>
+
+    <button class="primary" type="submit" id="bpSubmit">儲存血壓紀錄</button>
+    <button class="secondary hidden" type="button" id="bpCancel" onclick="cancelEdit('bp')">取消編輯</button>
+  </form>
 </section>
 
-<section id="addBP" class="panel hidden">
- <h2>🩺 新增血壓</h2>
- <form id="bpForm">
- <div class="grid">
-  <div><label>日期</label><input type="date" id="bpDate" required></div>
-  <div><label>測量時間</label><input type="time" id="bpTime" required></div>
-  <div><label>收縮壓（mmHg）</label><input type="number" id="systolic" min="50" max="300" placeholder="120" required></div>
-  <div><label>舒張壓（mmHg）</label><input type="number" id="diastolic" min="30" max="200" placeholder="80" required></div>
- </div>
- <label>心跳（次/分）</label>
- <input type="number" id="pulse" min="20" max="250" placeholder="75" required>
- <label>測量時段</label>
- <select id="bpPeriod"><option>早上</option><option>下午</option><option>晚上</option><option>凌晨</option></select>
- <label>備註（選填）</label>
- <textarea id="bpNote" rows="3" placeholder="例如：運動後、休息後測量..."></textarea>
- <button class="btn full" type="submit">儲存血壓紀錄</button>
- </form>
+<!-- 血壓歷史 -->
+<section class="panel page hidden" id="bpHistory">
+  <h2>🩺 血壓歷史紀錄</h2>
+
+  <div class="field filter">
+    <label>月份</label>
+    <input type="month" id="bpMonth">
+  </div>
+
+  <div id="bpList"></div>
 </section>
 
-<section id="bpHistory" class="panel hidden">
- <h2>🩺 血壓歷史紀錄</h2>
- <label>月份</label><input type="month" id="bpMonth">
- <div id="bpList"></div>
+<!-- 血壓曲線 -->
+<section class="panel page hidden" id="bpChart">
+  <h2>📈 血壓曲線</h2>
+
+  <div class="field">
+    <label>月份</label>
+    <input type="month" id="bpChartMonth">
+  </div>
+
+  <div class="chart-wrap" id="bpChartArea"></div>
+  <p class="note">綠線：收縮壓　橘線：舒張壓</p>
 </section>
 
-<section id="bpChart" class="panel hidden">
- <h2>📈 血壓曲線</h2>
- <label>月份</label><input type="month" id="bpChartMonth">
- <div class="chart-wrap"><canvas id="bpCanvas"></canvas></div>
- <div class="muted">綠線：收縮壓　橘線：舒張壓</div>
+<!-- 每月統計 -->
+<section class="panel page hidden" id="statistics">
+  <h2>📊 每月統計</h2>
+
+  <div class="field">
+    <label>選擇月份</label>
+    <input type="month" id="statMonth">
+  </div>
+
+  <h3>體溫統計</h3>
+  <div class="stat-grid">
+    <div class="stat">
+      <div class="stat-label">平均體溫</div>
+      <div class="stat-value" id="avgTemp">--</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">最高體溫</div>
+      <div class="stat-value" id="maxTemp">--</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">最低體溫</div>
+      <div class="stat-value" id="minTemp">--</div>
+    </div>
+  </div>
+  <p class="note" id="tempCount"></p>
+
+  <h3>血壓統計</h3>
+  <div class="stat-grid">
+    <div class="stat">
+      <div class="stat-label">平均收縮壓</div>
+      <div class="stat-value" id="avgSys">--</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">平均舒張壓</div>
+      <div class="stat-value" id="avgDia">--</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">平均心跳</div>
+      <div class="stat-value" id="avgPulse">--</div>
+    </div>
+  </div>
+  <p class="note" id="bpCount"></p>
 </section>
 
-<section id="stats" class="panel hidden">
- <h2>📊 每月統計</h2>
- <label>選擇月份</label><input type="month" id="statMonth">
- <h3>體溫統計</h3>
- <div class="stat-grid">
-  <div class="stat"><small>平均體溫</small><strong id="avgTemp">--</strong></div>
-  <div class="stat"><small>最高體溫</small><strong id="maxTemp">--</strong></div>
-  <div class="stat"><small>最低體溫</small><strong id="minTemp">--</strong></div>
- </div>
- <p id="tempStatCount" class="muted"></p>
- <h3>血壓統計</h3>
- <div class="stat-grid">
-  <div class="stat"><small>平均收縮壓</small><strong id="avgSys">--</strong></div>
-  <div class="stat"><small>平均舒張壓</small><strong id="avgDia">--</strong></div>
-  <div class="stat"><small>平均心跳</small><strong id="avgPulse">--</strong></div>
- </div>
- <p id="bpStatCount" class="muted"></p>
-</section>
+<!-- 提醒與備份 -->
+<section class="panel page hidden" id="backup">
+  <h2>🔔 提醒與備份</h2>
 
-<section id="backup" class="panel hidden">
- <h2>🔔 提醒與備份</h2>
- <h3>測量提醒</h3>
- <label>提醒時間</label>
- <input type="time" id="remindTime" value="08:00">
- <button class="btn full" id="setReminder">設定每日提醒</button>
- <p class="muted" id="remindInfo">提醒需要瀏覽器通知權限及頁面支援，並非背景鬧鐘保證送達。</p>
- <hr style="border:0;border-top:1px solid #e1ebe5;margin:24px 0">
- <h3>資料備份</h3>
- <p class="muted">將體溫及血壓紀錄匯出為 JSON 檔案，妥善保存。</p>
- <button class="btn full" id="exportBtn">⬇️ 匯出資料備份</button>
- <label>匯入備份檔案</label>
- <input type="file" id="importFile" accept=".json,application/json">
- <button class="btn secondary full" id="importBtn">匯入資料</button>
- <p class="muted">匯入將與現有資料合併，不會自動刪除原有紀錄。</p>
+  <h3>測量提醒</h3>
+
+  <div class="field">
+    <label>提醒時間</label>
+    <input type="time" id="reminderTime" value="08:00">
+  </div>
+
+  <button class="primary" onclick="setReminder()">設定每日提醒</button>
+  <button class="secondary" onclick="stopReminder()" style="margin-top:10px;width:100%">停止頁面提醒</button>
+
+  <p class="note" id="reminderStatus">
+    提醒需要瀏覽器通知權限及頁面支援，背景通知不保證送達。
+  </p>
+
+  <hr style="border:0;border-top:1px solid var(--border);margin:25px 0">
+
+  <h3>資料備份</h3>
+  <p class="note">將體溫及血壓紀錄匯出為 JSON 檔案，妥善保存。</p>
+
+  <button class="primary" onclick="exportData()">匯出備份檔案</button>
+
+  <h3>匯入備份</h3>
+  <p class="note">選擇之前匯出的 JSON 檔案。匯入時會合併資料，並避免重複紀錄。</p>
+
+  <input type="file" id="importFile" accept=".json,application/json" style="width:100%;margin-top:10px">
+
+  <button class="primary" onclick="importData()" style="margin-top:15px">匯入備份檔案</button>
+
+  <p class="note" id="backupStatus"></p>
 </section>
 
 </main>
 
 <footer>
- My Temperature ・個人紀錄工具<br>
- 本工具不提供診斷或治療建議。<br>
- 請勿僅依 APP 數值自行判斷健康狀況。
+  My Temperature・個人紀錄工具<br>
+  本工具不提供診斷或治療建議。<br>
+  請勿僅依 APP 數值自行判斷健康狀況。
 </footer>
 
 <script>
-const $=id=>document.getElementById(id);
-const today=()=>{
- const d=new Date();
- return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+"use strict";
+
+const STORAGE_KEY = "myTemperatureData_v2";
+
+let data = {
+  temperatures: [],
+  bloodPressures: []
 };
-const now=()=>{
- const d=new Date();
- return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-};
-let temps=JSON.parse(localStorage.getItem('mt_temps')||'[]');
-let bps=JSON.parse(localStorage.getItem('mt_bps')||'[]');
-let editTemp=null,editBP=null;
 
-function save(){
- localStorage.setItem('mt_temps',JSON.stringify(temps));
- localStorage.setItem('mt_bps',JSON.stringify(bps));
- render();
-}
-function monthNow(){return today().slice(0,7)}
-function setDefaults(){
- $('tempDate').value=today();
- $('tempTime').value=now();
- $('bpDate').value=today();
- $('bpTime').value=now();
- $('tempMonth').value=monthNow();
- $('bpMonth').value=monthNow();
- $('tempChartMonth').value=monthNow();
- $('bpChartMonth').value=monthNow();
- $('statMonth').value=monthNow();
-}
-function showTab(id){
- document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
- $(id).classList.remove('hidden');
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
- if(id==='tempChart')drawTemp();
- if(id==='bpChart')drawBP();
- if(id==='stats')drawStats();
-}
-$('nav').addEventListener('click',e=>{
- const b=e.target.closest('button[data-tab]');
- if(b)showTab(b.dataset.tab);
-});
+let editingTemp = null;
+let editingBP = null;
+let reminderTimer = null;
+let lastReminderDate = "";
 
-$('tempForm').addEventListener('submit',e=>{
- e.preventDefault();
- const item={
-  id:editTemp||Date.now(),
-  type:$('tempType').value,date:$('tempDate').value,
-  time:$('tempTime').value,value:Number($('tempValue').value),
-  period:$('tempPeriod').value,method:$('tempMethod').value,
-  note:$('tempNote').value
- };
- if(editTemp){
-  temps=temps.map(x=>x.id===editTemp?item:x);
-  editTemp=null;
- }else temps.push(item);
- save();e.target.reset();setDefaults();
- showTab('tempHistory');
-});
+const $ = id => document.getElementById(id);
 
-$('bpForm').addEventListener('submit',e=>{
- e.preventDefault();
- const item={
-  id:editBP||Date.now(),date:$('bpDate').value,
-  time:$('bpTime').value,sys:Number($('systolic').value),
-  dia:Number($('diastolic').value),pulse:Number($('pulse').value),
-  period:$('bpPeriod').value,note:$('bpNote').value
- };
- if(editBP){
-  bps=bps.map(x=>x.id===editBP?item:x);
-  editBP=null;
- }else bps.push(item);
- save();e.target.reset();setDefaults();
- showTab('bpHistory');
-});
+function localDate(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
 
-function esc(s){
- return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function localTime(date = new Date()) {
+  return `${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}`;
 }
-function tempRows(){
- const m=$('tempMonth').value,t=$('tempFilter').value;
- const arr=temps.filter(x=>(!m||x.date.startsWith(m))&&(t==='全部'||x.type===t)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
- $('tempList').innerHTML=arr.length?arr.map(x=>`
- <div class="record">
- <div><strong>${x.value.toFixed(2)}°C</strong>
- <small>${esc(x.date)} ${esc(x.time)} ・${esc(x.type)}・${esc(x.period)}・${esc(x.method)}${x.note?' ・'+esc(x.note):''}</small></div>
- <div class="record-buttons">
- <button class="btn secondary small" onclick="editTemperature(${x.id})">編輯</button>
- <button class="btn danger small" onclick="deleteTemp(${x.id})">刪除</button>
- </div></div>`).join(''):'<p class="muted">目前沒有體溫紀錄</p>';
-}
-function bpRows(){
- const m=$('bpMonth').value;
- const arr=bps.filter(x=>!m||x.date.startsWith(m)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
- $('bpList').innerHTML=arr.length?arr.map(x=>`
- <div class="record">
- <div><strong>${x.sys}/${x.dia} mmHg・${x.pulse} 次/分</strong>
- <small>${esc(x.date)} ${esc(x.time)} ・${esc(x.period)}${x.note?' ・'+esc(x.note):''}</small></div>
- <div class="record-buttons">
- <button class="btn secondary small" onclick="editPressure(${x.id})">編輯</button>
- <button class="btn danger small" onclick="deleteBP(${x.id})">刪除</button>
- </div></div>`).join(''):'<p class="muted">目前沒有血壓紀錄</p>';
-}
-function editTemperature(id){
- const x=temps.find(x=>x.id===id);if(!x)return;
- editTemp=id;
- $('tempType').value=x.type;$('tempDate').value=x.date;$('tempTime').value=x.time;
- $('tempValue').value=x.value;$('tempPeriod').value=x.period;
- $('tempMethod').value=x.method;$('tempNote').value=x.note||'';
- showTab('addTemp');
- window.scrollTo(0,0);
-}
-function editPressure(id){
- const x=bps.find(x=>x.id===id);if(!x)return;
- editBP=id;
- $('bpDate').value=x.date;$('bpTime').value=x.time;
- $('systolic').value=x.sys;$('diastolic').value=x.dia;
- $('pulse').value=x.pulse;$('bpPeriod').value=x.period;
- $('bpNote').value=x.note||'';
- showTab('addBP');window.scrollTo(0,0);
-}
-function deleteTemp(id){
- if(confirm('確定刪除這筆體溫紀錄？')){
-  temps=temps.filter(x=>x.id!==id);save();
- }
-}
-function deleteBP(id){
- if(confirm('確定刪除這筆血壓紀錄？')){
-  bps=bps.filter(x=>x.id!==id);save();
- }
-}
-$('tempMonth').onchange=tempRows;
-$('tempFilter').onchange=tempRows;
-$('bpMonth').onchange=bpRows;
 
-function render(){
- const d=today();
- const t=temps.filter(x=>x.date===d).sort((a,b)=>b.time.localeCompare(a.time));
- const p=bps.filter(x=>x.date===d).sort((a,b)=>b.time.localeCompare(a.time));
- $('todayTemp').textContent=t.length?t[0].value.toFixed(2)+'°C':'尚無紀錄';
- $('tempCount').textContent='今日 '+t.length+' 筆體溫紀錄';
- $('todayBP').textContent=p.length?p[0].sys+'/'+p[0].dia+' mmHg':'尚無紀錄';
- $('bpCount').textContent=p.length?'心跳 '+p[0].pulse+' 次/分・今日 '+p.length+' 筆紀錄':'今日尚無血壓紀錄';
- tempRows();bpRows();
- if(!$('tempChart').classList.contains('hidden'))drawTemp();
- if(!$('bpChart').classList.contains('hidden'))drawBP();
- if(!$('stats').classList.contains('hidden'))drawStats();
+function currentMonth() {
+  return localDate().slice(0,7);
 }
-function monthlyTemp(){
- const m=$('statMonth').value;
- return temps.filter(x=>!m||x.date.startsWith(m));
-}
-function monthlyBP(){
- const m=$('statMonth').value;
- return bps.filter(x=>!m||x.date.startsWith(m));
-}
-function avg(a){return a.length?a.reduce((s,v)=>s+v,0)/a.length:null}
-function showNum(n,d=1){return n===null?'--':n.toFixed(d)}
-function drawStats(){
- const t=monthlyTemp().map(x=>x.value);
- const p=monthlyBP();
- $('avgTemp').textContent=showNum(avg(t),2)+'°C';
- $('maxTemp').textContent=t.length?Math.max(...t).toFixed(2)+'°C':'--';
- $('minTemp').textContent=t.length?Math.min(...t).toFixed(2)+'°C':'--';
- $('tempStatCount').textContent='本月共 '+t.length+' 筆體溫紀錄';
- $('avgSys').textContent=showNum(avg(p.map(x=>x.sys))) ;
- $('avgDia').textContent=showNum(avg(p.map(x=>x.dia)));
- $('avgPulse').textContent=showNum(avg(p.map(x=>x.pulse)));
- $('bpStatCount').textContent='本月共 '+p.length+' 筆血壓紀錄';
-}
-$('statMonth').onchange=drawStats;
 
-function chart(canvas,sets){
- const c=$(canvas),w=c.clientWidth||300,h=260;
- const ratio=window.devicePixelRatio||1;
- c.width=w*ratio;c.height=h*ratio;
- const ctx=c.getContext('2d');ctx.scale(ratio,ratio);
- ctx.clearRect(0,0,w,h);
- const left=43,right=12,top=20,bottom=37;
- const vals=sets.flatMap(s=>s.data.map(x=>x.v)).filter(Number.isFinite);
- if(!vals.length){
-  ctx.fillStyle='#84958c';ctx.font='14px sans-serif';ctx.fillText('尚無足夠紀錄',w/2-45,h/2);return;
- }
- let min=Math.min(...vals),max=Math.max(...vals);
- if(min===max){min-=1;max+=1}
- const pad=(max-min)*.15;
- min-=pad;max+=pad;
- const X=i=>left+(w-left-right)*(i/Math.max(1,sets[0].data.length-1));
- const Y=v=>top+(h-top-bottom)*(1-(v-min)/(max-min));
- ctx.font='11px sans-serif';ctx.fillStyle='#71857b';
- for(let i=0;i<5;i++){
-  const v=min+(max-min)*i/4,y=Y(v);
-  ctx.strokeStyle='#e0e8e3';ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
-  ctx.fillText(v.toFixed(1),2,y+4);
- }
- sets.forEach((s,k)=>{
-  ctx.strokeStyle=s.color;ctx.lineWidth=2.8;ctx.beginPath();
-  s.data.forEach((p,i)=>{
-   if(i===0)ctx.moveTo(X(i),Y(p.v));else ctx.lineTo(X(i),Y(p.v));
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      data.temperatures = Array.isArray(parsed.temperatures) ? parsed.temperatures : [];
+      data.bloodPressures = Array.isArray(parsed.bloodPressures) ? parsed.bloodPressures : [];
+    }
+  } catch(e) {
+    alert("讀取資料失敗，請先不要清除瀏覽器資料。");
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return true;
+  } catch(e) {
+    alert("儲存失敗，可能是瀏覽器儲存空間不足。請先匯出備份。");
+    return false;
+  }
+}
+
+function sorted(items) {
+  return [...items].sort((a,b) =>
+    (b.date + " " + b.time).localeCompare(a.date + " " + a.time)
+  );
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(el => el.classList.add("hidden"));
+  $(id).classList.remove("hidden");
+
+  document.querySelectorAll(".nav button").forEach(btn => {
+    btn.classList.toggle("active",btn.dataset.page === id);
   });
-  ctx.stroke();
-  s.data.forEach((p,i)=>{
-   ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(i),Y(p.v),3.5,0,Math.PI*2);ctx.fill();
-  });
- });
- const data=sets[0].data;
- if(data.length){
-  [0,Math.floor((data.length-1)/2),data.length-1].forEach(i=>{
-   ctx.fillStyle='#71857b';ctx.textAlign='center';
-   ctx.fillText(data[i].date.slice(5)+' '+data[i].time,w>350?X(i):Math.max(38,Math.min(w-38,X(i))),h-10);
-  });
- }
+
+  if(id === "tempHistory") renderTempHistory();
+  if(id === "bpHistory") renderBPHistory();
+  if(id === "tempChart") renderTempChart();
+  if(id === "bpChart") renderBPChart();
+  if(id === "statistics") renderStatistics();
+
+  window.scrollTo({top:0,behavior:"smooth"});
 }
-function drawTemp(){
- const m=$('tempChartMonth').value,type=$('tempChartType').value;
- const a=temps.filter(x=>x.type===type&&(!m||x.date.startsWith(m))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
- chart('tempCanvas',[{color:'#39947f',data:a.map(x=>({v:x.value,date:x.date,time:x.time}))}]);
-}
-function drawBP(){
- const m=$('bpChartMonth').value;
- const a=bps.filter(x=>!m||x.date.startsWith(m)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
- chart('bpCanvas',[
-  {color:'#39947f',data:a.map(x=>({v:x.sys,date:x.date,time:x.time}))},
-  {color:'#d58b75',data:a.map(x=>({v:x.dia,date:x.date,time:x.time}))}
- ]);
-}
-$('tempChartMonth').onchange=drawTemp;
-$('tempChartType').onchange=drawTemp;
-$('bpChartMonth').onchange=drawBP;
-window.addEventListener('resize',()=>{
- if(!$('tempChart').classList.contains('hidden'))drawTemp();
- if(!$('bpChart').classList.contains('hidden'))drawBP();
+
+$("navigation").addEventListener("click",e => {
+  const btn = e.target.closest("button[data-page]");
+  if(btn) showPage(btn.dataset.page);
 });
 
-$('exportBtn').onclick=()=>{
- const blob=new Blob([JSON.stringify({temps,bps,version:1},null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');a.href=url;a.download='My-Temperature-backup.json';a.click();
- URL.revokeObjectURL(url);
-};
-$('importBtn').onclick=()=>{
- const file=$('importFile').files[0];
- if(!file){alert('請先選擇 JSON 備份檔');return}
- const reader=new FileReader();
- reader.onload=()=>{
-  try{
-   const data=JSON.parse(reader.result);
-   if(!Array.isArray(data.temps)||!Array.isArray(data.bps))throw Error();
-   if(!confirm('將備份資料合併至現有紀錄，確定繼續？'))return;
-   const tm=new Map(temps.map(x=>[String(x.id),x]));
-   data.temps.forEach(x=>tm.set(String(x.id),x));
-   const bm=new Map(bps.map(x=>[String(x.id),x]));
-   data.bps.forEach(x=>bm.set(String(x.id),x));
-   temps=[...tm.values()];bps=[...bm.values()];
-   save();alert('備份匯入成功！');
-  }catch(e){alert('檔案格式不正確，無法匯入。')}
- };
- reader.readAsText(file);
-};
-$('setReminder').onclick=async()=>{
- if(!('Notification'in window)){alert('目前瀏覽器不支援通知');return}
- const permission=await Notification.requestPermission();
- if(permission==='granted'){
-  localStorage.setItem('mt_remind',$('remindTime').value);
-  $('remindInfo').textContent='已儲存提醒時間：'+$('remindTime').value+'。請注意，瀏覽器關閉後不保證能準時通知。';
- }else alert('尚未取得通知權限');
-};
+function setDefaults() {
+  $("tempDate").value = localDate();
+  $("tempTime").value = localTime();
+  $("bpDate").value = localDate();
+  $("bpTime").value = localTime();
+
+  ["tempMonth","tempChartMonth","bpMonth","bpChartMonth","statMonth"].forEach(id => {
+    $(id).value = currentMonth();
+  });
+}
+
+function getPeriod(time) {
+  const hour = Number(time.split(":")[0]);
+  if(hour >= 5 && hour < 12) return "早上";
+  if(hour >= 12 && hour < 18) return "下午";
+  if(hour >= 18 && hour < 22) return "晚上";
+  return "凌晨";
+}
+
+/* 體溫新增及編輯 */
+
+$("tempForm").addEventListener("submit",e => {
+  e.preventDefault();
+
+  const value = Number($("tempValue").value);
+  if(!Number.isFinite(value) || value < 30 || value > 45) {
+    alert("請輸入合理的體溫數值。");
+    return;
+  }
+
+  const item = {
+    id:editingTemp || uid(),
+    type:$("tempType").value,
+    date:$("tempDate").value,
+    time:$("tempTime").value,
+    value,
+    period:$("tempPeriod").value,
+    method:$("tempMethod").value,
+    note:$("tempNote").value.trim()
+  };
+
+  if(!item.date || !item.time) {
+    alert("請填寫日期及時間。");
+    return;
+  }
+
+  if(editingTemp) {
+    const index = data.temperatures.findIndex(x => x.id === editingTemp);
+    if(index >= 0) data.temperatures[index] = item;
+  } else {
+    data.temperatures.push(item);
+  }
+
+  if(saveData()) {
+    cancelEdit("temp");
+    $("tempForm").reset();
+    $("tempDate").value = localDate();
+    $("tempTime").value = localTime();
+    $("tempPeriod").value = getPeriod(localTime());
+    renderAll();
+    alert("體溫紀錄已儲存！");
+  }
+});
+
+function editTemp(id) {
+  const item = data.temperatures.find(x => x.id === id);
+  if(!item) return;
+
+  editingTemp = id;
+  $("tempType").value = item.type;
+  $("tempDate").value = item.date;
+  $("tempTime").value = item.time;
+  $("tempValue").value = item.value;
+  $("tempPeriod").value = item.period;
+  $("tempMethod").value = item.method;
+  $("tempNote").value = item.note || "";
+
+  $("tempSubmit").textContent = "更新體溫紀錄";
+  $("tempCancel").classList.remove("hidden");
+  showPage("addTemp");
+}
+
+function cancelEdit(type) {
+  if(type === "temp") {
+    editingTemp = null;
+    $("tempForm").reset();
+    $("tempDate").value = localDate();
+    $("tempTime").value = localTime();
+    $("tempSubmit").textContent = "儲存體溫紀錄";
+    $("tempCancel").classList.add("hidden");
+  } else {
+    editingBP = null;
+    $("bpForm").reset();
+    $("bpDate").value = localDate();
+    $("bpTime").value = localTime();
+    $("bpSubmit").textContent = "儲存血壓紀錄";
+    $("bpCancel").classList.add("hidden");
+  }
+}
+
+function deleteTemp(id) {
+  if(!confirm("確定刪除這筆體溫紀錄嗎？")) return;
+  data.temperatures = data.temperatures.filter(x => x.id !== id);
+  saveData();
+  renderAll();
+}
+
+/* 血壓新增及編輯 */
+
+$("bpForm").addEventListener("submit",e => {
+  e.preventDefault();
+
+  const sys = Number($("bpSys").value);
+  const dia = Number($("bpDia").value);
+  const pulse = Number($("bpPulse").value);
+
+  if(sys < 40 || sys > 300 || dia < 20 || dia > 200 ||
+     pulse < 20 || pulse > 250 || !Number.isFinite(sys) ||
+     !Number.isFinite(dia) || !Number.isFinite(pulse)) {
+    alert("請確認血壓及心跳數值。");
+    return;
+  }
+
+  const item = {
+    id:editingBP || uid(),
+    date:$("bpDate").value,
+    time:$("bpTime").value,
+    sys,
+    dia,
+    pulse,
+    period:$("bpPeriod").value,
+    note:$("bpNote").value.trim()
+  };
+
+  if(!item.date || !item.time) {
+    alert("請填寫日期及時間。");
+    return;
+  }
+
+  if(editingBP) {
+    const index = data.bloodPressures.findIndex(x => x.id === editingBP);
+    if(index >= 0) data.bloodPressures[index] = item;
+  } else {
+    data.bloodPressures.push(item);
+  }
+
+  if(saveData()) {
+    cancelEdit("bp");
+    $("bpForm").reset();
+    $("bpDate").value = localDate();
+    $("bpTime").value = localTime();
+    $("bpPeriod").value = getPeriod(localTime());
+    renderAll();
+    alert("血壓紀錄已儲存！");
+  }
+});
+
+function editBP(id) {
+  const item = data.bloodPressures.find(x => x.id === id);
+  if(!item) return;
+
+  editingBP = id;
+  $("bpDate").value = item.date;
+  $("bpTime").value = item.time;
+  $("bpSys").value = item.sys;
+  $("bpDia").value = item.dia;
+  $("bpPulse").value = item.pulse;
+  $("bpPeriod").value = item.period;
+  $("bpNote").value = item.note || "";
+
+  $("bpSubmit").textContent = "更新血壓紀錄";
+  $("bpCancel").classList.remove("hidden");
+  showPage("addBP");
+}
+
+function deleteBP(id) {
+  if(!confirm("確定刪除這筆血壓紀錄嗎？")) return;
+  data.bloodPressures = data.bloodPressures.filter(x => x.id !== id);
+  saveData();
+  renderAll();
+}
+
+/* 首頁 */
+
+function renderDashboard() {
+  const today = localDate();
+
+  const temps = sorted(data.temperatures.filter(x => x.date === today));
+  const bps = sorted(data.bloodPressures.filter(x => x.date === today));
+
+  $("todayTemp").textContent = temps.length
+    ? temps[0].value.toFixed(2) + "°C"
+    : "尚無紀錄";
+
+  $("todayTempNote").textContent = `今日 ${temps.length} 筆體溫紀錄`;
+
+  $("todayBP").textContent = bps.length
+    ? `${bps[0].sys}/${bps[0].dia}`
+    : "尚無紀錄";
+
+  $("todayBPNote").textContent = bps.length
+    ? `最新紀錄 ${bps[0].time}・心跳 ${bps[0].pulse} 次/分`
+    : "今日尚無血壓紀錄";
+}
+
+/* 歷史紀錄 */
+
+function renderTempHistory() {
+  const month = $("tempMonth").value;
+  const type = $("tempFilter").value;
+
+  const list = sorted(data.temperatures).filter(x =>
+    x.date.startsWith(month) &&
+    (type === "全部" || x.type === type)
+  );
+
+  $("tempList").innerHTML = list.length ? list.map(x => `
+    <div class="record">
+      <div class="record-info">
+        <div class="record-value">${x.value.toFixed(2)}°C</div>
+        <div class="record-meta">
+          ${escapeHTML(x.date)} ${escapeHTML(x.time)}・
+          ${escapeHTML(x.type)}・${escapeHTML(x.period)}・
+          ${escapeHTML(x.method)}
+          ${x.note ? "<br>備註："+escapeHTML(x.note) : ""}
+        </div>
+      </div>
+      <div class="record-actions">
+        <button class="secondary" onclick="editTemp('${x.id}')">編輯</button>
+        <button class="danger" onclick="deleteTemp('${x.id}')">刪除</button>
+      </div>
+    </div>
+  `).join("") : '<div class="empty">目前沒有體溫紀錄</div>';
+}
+
+function renderBPHistory() {
+  const month = $("bpMonth").value;
+
+  const list = sorted(data.bloodPressures).filter(x =>
+    x.date.startsWith(month)
+  );
+
+  $("bpList").innerHTML = list.length ? list.map(x => `
+    <div class="record">
+      <div class="record-info">
+        <div class="record-value">
+          ${x.sys}/${x.dia} mmHg・${x.pulse} 次/分
+        </div>
+        <div class="record-meta">
+          ${escapeHTML(x.date)} ${escapeHTML(x.time)}・
+          ${escapeHTML(x.period)}
+          ${x.note ? "<br>備註："+escapeHTML(x.note) : ""}
+        </div>
+      </div>
+      <div class="record-actions">
+        <button class="secondary" onclick="editBP('${x.id}')">編輯</button>
+        <button class="danger" onclick="deleteBP('${x.id}')">刪除</button>
+      </div>
+    </div>
+  `).join("") : '<div class="empty">目前沒有血壓紀錄</div>';
+}
+
+/* 圖表 */
+
+function makeChart(items, field, color, unit) {
+  if(items.length < 2) {
+    return '<div class="empty">尚無足夠紀錄</div>';
+  }
+
+  const values = items.map(x => Number(x[field]));
+  let min = Math.min(...values);
+  let max = Math.max(...values);
+
+  if(min === max) {
+    min -= 1;
+    max += 1;
+  }
+
+  const pad = (max-min)*0.15;
+  min -= pad;
+  max += pad;
+
+  const W = 600, H = 270;
+  const left = 48, right = 18, top = 20, bottom = 55;
+  const width = W-left-right;
+  const height = H-top-bottom;
+
+  const points = values.map((v,i) => ({
+    x:left+(items.length===1 ? width/2 : i*width/(items.length-1)),
+    y:top+(max-v)/(max-min)*height,
+    v
+  }));
+
+  const grid = Array.from({length:5},(_,i) => {
+    const y = top+i*height/4;
+    const value = max-i*(max-min)/4;
+    return `
+      <line x1="${left}" y1="${y}" x2="${W-right}" y2="${y}" stroke="#dce9e2"/>
+      <text x="${left-7}" y="${y+4}" text-anchor="end" font-size="12" fill="#81918a">${value.toFixed(1)}</text>
+    `;
+  }).join("");
+
+  const line = points.map((p,i) =>
+    `${i===0?"M":"L"} ${p.x} ${p.y}`
+  ).join(" ");
+
+  const circles = points.map(p => `
+    <circle cx="${p.x}" cy="${p.y}" r="4" fill="white" stroke="${color}" stroke-width="3"/>
+  `).join("");
+
+  const labels = points.map((p,i) => {
+    const label = items[i].date.slice(5)+" "+items[i].time;
+    return `<text x="${p.x}" y="${H-22}" text-anchor="middle" font-size="11" fill="#81918a">${escapeHTML(label)}</text>`;
+  }).join("");
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="測量曲線">
+      ${grid}
+      <path d="${line}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      ${circles}
+      ${labels}
+      <text x="15" y="${top+10}" font-size="12" fill="#81918a">${unit}</text>
+    </svg>
+  `;
+}
+
+function renderTempChart() {
+  const month = $("tempChartMonth").value;
+  const type = $("tempChartType").value;
+
+  const list = sorted(data.temperatures).filter(x =>
+    x.date.startsWith(month) &&
+    (type === "全部" || x.type === type)
+  ).reverse();
+
+  $("tempChartArea").innerHTML = makeChart(
+    list,"value","#459582","°C"
+  );
+}
+
+function renderBPChart() {
+  const month = $("bpChartMonth").value;
+
+  const list = sorted(data.bloodPressures).filter(x =>
+    x.date.startsWith(month)
+  ).reverse();
+
+  if(list.length < 2) {
+    $("bpChartArea").innerHTML = '<div class="empty">尚無足夠紀錄</div>';
+    return;
+  }
+
+  const sysChart = makeChart(list,"sys","#459582","mmHg");
+  const diaChart = makeChart(list,"dia","#d38b78","mmHg");
+
+  $("bpChartArea").innerHTML = `
+    <h3>收縮壓</h3>
+    ${sysChart}
+    <h3>舒張壓</h3>
+    ${diaChart}
+  `;
+}
+
+/* 每月統計 */
+
+function average(items,field) {
+  if(!items.length) return null;
+  return items.reduce((sum,x)=>sum+Number(x[field]),0)/items.length;
+}
+
+function renderStatistics() {
+  const month = $("statMonth").value;
+
+  const temps = data.temperatures.filter(x=>x.date.startsWith(month));
+  const bps = data.bloodPressures.filter(x=>x.date.startsWith(month));
+
+  if(temps.length) {
+    const values = temps.map(x=>x.value);
+    $("avgTemp").textContent = average(temps,"value").toFixed(2)+"°C";
+    $("maxTemp").textContent = Math.max(...values).toFixed(2)+"°C";
+    $("minTemp").textContent = Math.min(...values).toFixed(2)+"°C";
+  } else {
+    ["avgTemp","maxTemp","minTemp"].forEach(id=>$(id).textContent="--");
+  }
+
+  $("tempCount").textContent =
+    `本月共 ${temps.length} 筆體溫紀錄`;
+
+  if(bps.length) {
+    $("avgSys").textContent = average(bps,"sys").toFixed(1);
+    $("avgDia").textContent = average(bps,"dia").toFixed(1);
+    $("avgPulse").textContent = average(bps,"pulse").toFixed(1);
+  } else {
+    ["avgSys","avgDia","avgPulse"].forEach(id=>$(id).textContent="--");
+  }
+
+  $("bpCount").textContent =
+    `本月共 ${bps.length} 筆血壓紀錄`;
+}
+
+/* 備份 */
+
+function exportData() {
+  const blob = new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "My-Temperature-Backup-"+localDate()+".json";
+  a.click();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $("backupStatus").textContent = "備份檔案已產生，請確認已儲存。";
+}
+
+function importData() {
+  const file = $("importFile").files[0];
+
+  if(!file) {
+    alert("請先選擇 JSON 備份檔案。");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+
+      if(!Array.isArray(imported.temperatures) ||
+         !Array.isArray(imported.bloodPressures)) {
+        throw new Error("格式錯誤");
+      }
+
+      if(!confirm("確定匯入資料？相同 ID 的紀錄將不重複匯入。")) return;
+
+      const tempMap = new Map(data.temperatures.map(x=>[x.id,x]));
+      const bpMap = new Map(data.bloodPressures.map(x=>[x.id,x]));
+
+      imported.temperatures.forEach(x=>{
+        if(x && x.id) tempMap.set(x.id,x);
+      });
+
+      imported.bloodPressures.forEach(x=>{
+        if(x && x.id) bpMap.set(x.id,x);
+      });
+
+      data.temperatures = [...tempMap.values()];
+      data.bloodPressures = [...bpMap.values()];
+
+      if(saveData()) {
+        renderAll();
+        $("backupStatus").textContent = "資料匯入成功！";
+        alert("資料匯入成功！");
+      }
+    } catch(e) {
+      alert("檔案格式錯誤，無法匯入。");
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+/* 提醒 */
+
+async function setReminder() {
+  if(!("Notification" in window)) {
+    alert("目前瀏覽器不支援通知功能。");
+    return;
+  }
+
+  if(Notification.permission === "denied") {
+    alert("通知權限已被拒絕，請到瀏覽器設定開啟。");
+    return;
+  }
+
+  if(Notification.permission !== "granted") {
+    const permission = await Notification.requestPermission();
+    if(permission !== "granted") {
+      alert("尚未取得通知權限。");
+      return;
+    }
+  }
+
+  stopReminder();
+
+  const time = $("reminderTime").value;
+  if(!time) {
+    alert("請選擇提醒時間。");
+    return;
+  }
+
+  reminderTimer = setInterval(() => {
+    const now = new Date();
+    const today = localDate();
+
+    if(localTime() === time && lastReminderDate !== today) {
+      new Notification("My Temperature", {
+        body:"記得測量並記錄今天的體溫及血壓！"
+      });
+      lastReminderDate = today;
+    }
+  },15000);
+
+  $("reminderStatus").textContent =
+    `已設定 ${time} 提醒。頁面必須保持開啟，背景通知不保證送達。`;
+}
+
+function stopReminder() {
+  if(reminderTimer) {
+    clearInterval(reminderTimer);
+    reminderTimer = null;
+  }
+
+  $("reminderStatus").textContent = "頁面提醒已停止。";
+}
+
+/* 更新所有畫面 */
+
+function renderAll() {
+  renderDashboard();
+  renderTempHistory();
+  renderBPHistory();
+  renderTempChart();
+  renderBPChart();
+  renderStatistics();
+}
+
+loadData();
 setDefaults();
-render();
+renderAll();
+
 </script>
+
 </body>
 </html>
